@@ -42,7 +42,8 @@ async function checkHealth() {
       const dot = byId('msdot-' + id);
       if (dot && ok) dot.classList.add('live');
     }
-    byId('ms-status-txt').textContent = `● ${h.up} / ${h.total} systems nominal`;
+    const news = h.verticals.news ? '' : 'News is resting, try again soon · ';
+    byId('ms-status-txt').textContent = `● ${news}${h.up} / ${h.total} systems nominal`;
     if (!h.ok) console.warn('[health] degraded sources:', Object.entries(h.sources).filter(([, s]) => !s.ok).map(([n, s]) => `${n}: ${s.error}`).join('; '));
   } catch (e) {
     byId('ms-status-txt').textContent = '● Status unavailable';
