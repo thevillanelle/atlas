@@ -4261,16 +4261,16 @@ async function checkAPIs() {
   var ALWAYS_ON = ['history', 'connection', 'humanitarian', 'astrology'];
   setTimeout(function(){ ALWAYS_ON.forEach(dotLive); }, 80);
 
-  var passed = 0;
+  var passed = 0, newsDown = false;
   await Promise.allSettled(checks.map(function(c) {
     return fetch(c.url, { signal: AbortSignal.timeout(6000) })
-      .then(function(r) { if (r.ok) { dotLive(c.id); passed++; } })
-      .catch(function(){});
+      .then(function(r) { if (r.ok) { dotLive(c.id); passed++; } else if (c.id === 'news') newsDown = true; })
+      .catch(function(){ if (c.id === 'news') newsDown = true; });
   }));
 
   if (status) {
     var total = passed + ALWAYS_ON.length;
-    status.textContent = '● ' + total + ' / ' + (checks.length + ALWAYS_ON.length) + ' systems nominal';
+    status.textContent = '● ' + (newsDown ? 'News is resting, try again soon · ' : '') + total + ' / ' + (checks.length + ALWAYS_ON.length) + ' systems nominal';
   }
 }
 
